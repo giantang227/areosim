@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aerosim-3d-v1';
+const CACHE_NAME = 'aerosim-3d-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
