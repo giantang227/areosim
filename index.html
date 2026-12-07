@@ -7,6 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AeroSim 3D">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
     <title>AeroSim 3D — F-15 Tactical Flight Web App</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -236,7 +239,7 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Tactical Flight Web App</span>
-                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">WEB APP</span>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">PWA READY</span>
                         </div>
                         <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">AeroSim 3D: F-15 Eagle</h1>
                     </div>
@@ -793,76 +796,11 @@
         document.getElementById('btn-webapp-fullscreen').addEventListener('click', toggleAppFullscreen);
         document.getElementById('btn-hud-fullscreen').addEventListener('click', toggleAppFullscreen);
 
-        // Dynamic Web App Manifest & PWA Install Prompt
-        (function setupWebAppManifest() {
-            function makeAppIconDataUrl(size) {
-                const c = document.createElement('canvas');
-                c.width = size;
-                c.height = size;
-                const ctx = c.getContext('2d');
-
-                // Rounded Dark Navy App Icon Background
-                ctx.fillStyle = '#0b1320';
-                ctx.fillRect(0, 0, size, size);
-
-                // Glowing Sky Radar Ring
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = Math.max(4, size * 0.035);
-                ctx.beginPath();
-                ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
-                ctx.stroke();
-
-                // F-15 Silhouette Emblem
-                ctx.fillStyle = '#38bdf8';
-                ctx.beginPath();
-                ctx.moveTo(size * 0.50, size * 0.18);
-                ctx.lineTo(size * 0.56, size * 0.38);
-                ctx.lineTo(size * 0.80, size * 0.56);
-                ctx.lineTo(size * 0.80, size * 0.64);
-                ctx.lineTo(size * 0.57, size * 0.58);
-                ctx.lineTo(size * 0.57, size * 0.72);
-                ctx.lineTo(size * 0.67, size * 0.80);
-                ctx.lineTo(size * 0.67, size * 0.85);
-                ctx.lineTo(size * 0.50, size * 0.80);
-                ctx.lineTo(size * 0.33, size * 0.85);
-                ctx.lineTo(size * 0.33, size * 0.80);
-                ctx.lineTo(size * 0.43, size * 0.72);
-                ctx.lineTo(size * 0.43, size * 0.58);
-                ctx.lineTo(size * 0.20, size * 0.64);
-                ctx.lineTo(size * 0.20, size * 0.56);
-                ctx.lineTo(size * 0.44, size * 0.38);
-                ctx.closePath();
-                ctx.fill();
-
-                return c.toDataURL('image/png');
+        // Register Service Worker & PWA Install Prompt
+        (function setupPWAInstall() {
+            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
-
-            try {
-                const icon192 = makeAppIconDataUrl(192);
-                const icon512 = makeAppIconDataUrl(512);
-                const pageUrl = window.location.href.split('#')[0];
-
-                const manifest = {
-                    name: 'AeroSim 3D — F-15 Tactical Flight Web App',
-                    short_name: 'AeroSim 3D',
-                    start_url: pageUrl,
-                    scope: pageUrl.substring(0, pageUrl.lastIndexOf('/') + 1),
-                    display: 'fullscreen',
-                    orientation: 'any',
-                    background_color: '#0b1320',
-                    theme_color: '#0b1320',
-                    icons: [
-                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ]
-                };
-
-                const dataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = dataUrl;
-                document.head.appendChild(link);
-            } catch (e) {}
 
             let deferredInstallPrompt = null;
             const installBtn = document.getElementById('btn-webapp-install');
