@@ -3,14 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0b1320">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="AeroSim 3D">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/svg+xml" href="./icon.svg">
-    <link rel="apple-touch-icon" href="./icon.svg">
-    <title>AeroSim 3D — F-15 Tactical Flight Web App</title>
+    <title>AeroSim 3D — 4v4 F-15 Squadron Dogfight</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome for Tactical HUD Icons -->
@@ -227,85 +220,24 @@
         <div id="joystick-knob"></div>
     </div>
 
-    <!-- Start / Web App Lobby Overlay -->
-    <div id="start-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-2.5 sm:p-4">
-        <div class="hud-panel modal-scroll-area max-w-2xl w-full max-h-[92vh] rounded-3xl p-4 sm:p-6 text-slate-100">
-            <!-- Web App Top Header Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70 pb-3.5 mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 text-xl">
-                        <i class="fas fa-fighter-jet"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Tactical Flight Web App</span>
-                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">PWA READY</span>
-                        </div>
-                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">AeroSim 3D: F-15 Eagle</h1>
-                    </div>
+    <!-- Start / Launch Menu Overlay -->
+    <div id="start-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3">
+        <div class="hud-panel modal-scroll-area max-w-lg w-full max-h-[92vh] rounded-3xl p-5 sm:p-7 text-slate-100">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 text-xl">
+                    <i class="fas fa-fighter-jet"></i>
                 </div>
-
-                <!-- Web App Quick Actions (Fullscreen & Install) -->
-                <div class="flex items-center gap-1.5">
-                    <button id="btn-webapp-fullscreen" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-expand text-sky-400"></i>
-                        <span>Fullscreen</span>
-                    </button>
-                    <button id="btn-webapp-install" class="hidden px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-xs font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-download"></i>
-                        <span>Install App</span>
-                    </button>
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">Tactical Air Combat</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">AeroSim 3D: F-15 Eagle</h1>
                 </div>
             </div>
 
-            <!-- Navigation Tabs inside Web App Lobby -->
-            <div class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800 mb-4 text-xs font-bold">
-                <button data-lobby-tab="briefing" class="lobby-tab-btn flex-1 py-2 px-3 rounded-xl bg-sky-500 text-white shadow cursor-pointer transition">
-                    <i class="fas fa-crosshairs mr-1.5"></i>Sortie Setup
-                </button>
-                <button data-lobby-tab="controls" class="lobby-tab-btn flex-1 py-2 px-3 rounded-xl text-slate-300 hover:text-white cursor-pointer transition">
-                    <i class="fas fa-gamepad mr-1.5"></i>Controls
-                </button>
-                <button data-lobby-tab="career" class="lobby-tab-btn flex-1 py-2 px-3 rounded-xl text-slate-300 hover:text-white cursor-pointer transition">
-                    <i class="fas fa-medal mr-1.5"></i>Pilot Log
-                </button>
-            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                Lead a 4-ship <span class="text-sky-400 font-semibold">Blue Squadron</span> of F-15 Eagles in a 5-minute aerial deathmatch against <span class="text-rose-400 font-semibold">Red Squadron</span> bandits over an alpine island chain.
+            </p>
 
-            <!-- Tab 1: Sortie Setup & Aircraft Config -->
-            <div id="lobby-tab-briefing" class="space-y-3.5 mb-5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">Pilot Callsign</label>
-                        <input id="webapp-callsign-input" type="text" maxlength="12" value="EAGLE-1" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 mono text-sm font-bold text-white uppercase focus:outline-none focus:border-sky-400" />
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">Match Duration</label>
-                        <select id="webapp-duration-select" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 mono text-sm font-bold text-white focus:outline-none focus:border-sky-400">
-                            <option value="180">03:00 — Blitz Skirmish</option>
-                            <option value="300" selected>05:00 — Standard 4v4 TDM</option>
-                            <option value="600">10:00 — Extended Air War</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-2.5">
-                        <div class="text-[10px] font-bold uppercase text-sky-400">SQUADRON</div>
-                        <div class="mono text-sm sm:text-base font-extrabold text-white mt-0.5">4v4 F-15C</div>
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-2.5">
-                        <div class="text-[10px] font-bold uppercase text-amber-300">ORDNANCE</div>
-                        <div class="mono text-sm sm:text-base font-extrabold text-white mt-0.5">M61 + 6x AIM-9</div>
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-2.5">
-                        <div class="text-[10px] font-bold uppercase text-emerald-400">AIRSPACE</div>
-                        <div class="mono text-sm sm:text-base font-extrabold text-white mt-0.5">4.2 KM ZONE</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tab 2: Controls Guide -->
-            <div id="lobby-tab-controls" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 text-xs">
                 <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
                     <div class="font-bold text-sky-300 mb-1"><i class="fas fa-desktop mr-1.5"></i>PC Controls</div>
                     <ul class="space-y-1 text-slate-300">
@@ -324,29 +256,6 @@
                         <li><span class="text-emerald-400 font-semibold">GUN / MSL</span> — Cannon & Heat-Seekers</li>
                         <li><span class="text-emerald-400 font-semibold">Roll Arrows</span> — Snap Barrel Roll</li>
                     </ul>
-                </div>
-            </div>
-
-            <!-- Tab 3: Session Career Stats -->
-            <div id="lobby-tab-career" class="hidden space-y-3 mb-5">
-                <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <div class="text-[10px] font-bold uppercase text-sky-400">SORTIES WON</div>
-                        <div id="career-wins" class="mono text-xl font-extrabold text-sky-400 mt-0.5">0</div>
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <div class="text-[10px] font-bold uppercase text-amber-300">CAREER KILLS</div>
-                        <div id="career-kills" class="mono text-xl font-extrabold text-amber-300 mt-0.5">0</div>
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <div class="text-[10px] font-bold uppercase text-emerald-400">MATCHES FLOWN</div>
-                        <div id="career-matches" class="mono text-xl font-extrabold text-emerald-400 mt-0.5">0</div>
-                    </div>
-                </div>
-                <div class="flex justify-end">
-                    <button id="btn-reset-career" class="text-[11px] font-semibold text-rose-400 hover:text-rose-300 cursor-pointer">
-                        Reset Pilot Stats
-                    </button>
                 </div>
             </div>
 
@@ -428,9 +337,6 @@
                     </button>
                     <button id="btn-camera" title="Switch View" class="hud-panel w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center text-sky-300 hover:bg-slate-800 active:scale-95 transition cursor-pointer">
                         <i class="fas fa-video text-[10px] sm:text-xs"></i>
-                    </button>
-                    <button id="btn-hud-fullscreen" title="Fullscreen" class="hud-panel w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center text-indigo-300 hover:bg-slate-800 active:scale-95 transition cursor-pointer">
-                        <i class="fas fa-expand text-[10px] sm:text-xs"></i>
                     </button>
                     <button id="btn-sound" title="Toggle Audio" class="hud-panel w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center text-emerald-300 hover:bg-slate-800 active:scale-95 transition cursor-pointer">
                         <i id="icon-sound" class="fas fa-volume-up text-[10px] sm:text-xs"></i>
@@ -648,7 +554,7 @@
                 MATCH COMPLETE
             </div>
             <h2 id="gameover-title" class="text-2xl sm:text-3xl font-extrabold mb-1">BLUE SQUADRON VICTORY</h2>
-            <p id="gameover-reason" class="text-xs sm:text-sm text-slate-300 mb-5">Air Superiority Round Concluded</p>
+            <p id="gameover-reason" class="text-xs sm:text-sm text-slate-300 mb-5">5-Minute Air Superiority Round Concluded</p>
 
             <div class="grid grid-cols-3 gap-2.5 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 mb-5">
                 <div>
@@ -696,7 +602,6 @@
             highlightIndex: 0,
             highlightTimer: 0,
             adminUnlocked: false,
-            playerCallsign: 'EAGLE-1',
             matchDuration: DEFAULT_MATCH_DURATION,
             matchTimeRemaining: DEFAULT_MATCH_DURATION,
             blueScore: 0,
@@ -740,87 +645,6 @@
         };
 
         const keysPressed = {};
-
-        // Web App Lobby Tabs, Career Stats & Fullscreen Setup (In-Memory)
-        let careerStats = { wins: 0, kills: 0, matches: 0 };
-
-        function saveCareerMatchResult(won, killsEarned) {
-            careerStats.matches += 1;
-            if (won) careerStats.wins += 1;
-            careerStats.kills += Math.max(0, killsEarned);
-            renderCareerStats();
-        }
-
-        function renderCareerStats() {
-            const winsEl = document.getElementById('career-wins');
-            const killsEl = document.getElementById('career-kills');
-            const matchesEl = document.getElementById('career-matches');
-            if (winsEl) winsEl.textContent = careerStats.wins;
-            if (killsEl) killsEl.textContent = careerStats.kills;
-            if (matchesEl) matchesEl.textContent = careerStats.matches;
-        }
-
-        document.querySelectorAll('.lobby-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tab = btn.getAttribute('data-lobby-tab');
-                document.querySelectorAll('.lobby-tab-btn').forEach(b => {
-                    b.className = 'lobby-tab-btn flex-1 py-2 px-3 rounded-xl text-slate-300 hover:text-white cursor-pointer transition';
-                });
-                btn.className = 'lobby-tab-btn flex-1 py-2 px-3 rounded-xl bg-sky-500 text-white shadow cursor-pointer transition';
-
-                document.getElementById('lobby-tab-briefing').classList.toggle('hidden', tab !== 'briefing');
-                const ctrlTab = document.getElementById('lobby-tab-controls');
-                ctrlTab.classList.toggle('hidden', tab !== 'controls');
-                if (tab === 'controls') ctrlTab.classList.add('grid');
-                else ctrlTab.classList.remove('grid');
-                document.getElementById('lobby-tab-career').classList.toggle('hidden', tab !== 'career');
-            });
-        });
-
-        document.getElementById('btn-reset-career').addEventListener('click', () => {
-            careerStats = { wins: 0, kills: 0, matches: 0 };
-            renderCareerStats();
-        });
-
-        function toggleAppFullscreen() {
-            try {
-                if (!document.fullscreenElement) {
-                    if (document.documentElement.requestFullscreen) {
-                        document.documentElement.requestFullscreen().catch(() => {});
-                    }
-                } else if (document.exitFullscreen) {
-                    document.exitFullscreen().catch(() => {});
-                }
-            } catch (e) {}
-        }
-        document.getElementById('btn-webapp-fullscreen').addEventListener('click', toggleAppFullscreen);
-        document.getElementById('btn-hud-fullscreen').addEventListener('click', toggleAppFullscreen);
-
-        // Register Service Worker & PWA Install Prompt
-        (function setupPWAInstall() {
-            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
-
-            let deferredInstallPrompt = null;
-            const installBtn = document.getElementById('btn-webapp-install');
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredInstallPrompt = e;
-                if (installBtn) installBtn.classList.remove('hidden');
-            });
-            if (installBtn) {
-                installBtn.addEventListener('click', async () => {
-                    if (!deferredInstallPrompt) return;
-                    deferredInstallPrompt.prompt();
-                    await deferredInstallPrompt.userChoice;
-                    deferredInstallPrompt = null;
-                    installBtn.classList.add('hidden');
-                });
-            }
-        })();
-
-        renderCareerStats();
 
         // ==========================================
         // 2. THREE.JS SCENE, LIGHTING & TERRAIN WORLD
@@ -1478,7 +1302,7 @@
             if (SIM_STATE.gunCooldown > 0 || SIM_STATE.crashed || SIM_STATE.paused || SIM_STATE.matchEnded) return;
             SIM_STATE.gunCooldown = 0.085;
             const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(SIM_STATE.quaternion);
-            spawnBullet(SIM_STATE.position, fwd, 'blue', `${SIM_STATE.playerCallsign} (YOU)`);
+            spawnBullet(SIM_STATE.position, fwd, 'blue', 'EAGLE-1 (YOU)');
             playToneSFX(220, 95, 0.06, 'square', 0.05);
         }
 
@@ -1487,7 +1311,7 @@
             const side = SIM_STATE.missilesRemaining % 2 === 0 ? -1 : 1;
             SIM_STATE.missilesRemaining--;
             const target = getBestIRTarget();
-            spawnHeatSeeker(SIM_STATE.position, SIM_STATE.quaternion, target, 'blue', `${SIM_STATE.playerCallsign} (YOU)`, side);
+            spawnHeatSeeker(SIM_STATE.position, SIM_STATE.quaternion, target, 'blue', 'EAGLE-1 (YOU)', side);
             playToneSFX(780, 220, 0.28, 'sawtooth', 0.09);
         }
 
@@ -1948,12 +1772,9 @@
             SIM_STATE.cinematicPhase = 'NONE';
             document.getElementById('cinematic-controls').classList.add('hidden');
 
-            const blueWon = SIM_STATE.blueScore > SIM_STATE.redScore;
-            saveCareerMatchResult(blueWon, SIM_STATE.playerKills);
-
             const titleEl = document.getElementById('gameover-title');
             const badgeEl = document.getElementById('gameover-badge');
-            if (blueWon) {
+            if (SIM_STATE.blueScore > SIM_STATE.redScore) {
                 titleEl.textContent = 'BLUE SQUADRON VICTORY';
                 titleEl.className = 'text-2xl sm:text-3xl font-extrabold mb-1 text-sky-400';
                 badgeEl.textContent = 'AIR SUPERIORITY ACHIEVED';
@@ -2168,13 +1989,13 @@
             hpText.textContent = `${hpPct}%`;
             hpBar.style.width = `${hpPct}%`;
             if (hpPct > 50) {
-                hpText.className = 'hud-compact-val mono text-xs sm:text-xl font-extrabold text-emerald-400 leading-tight';
+                hpText.className = 'mono text-sm sm:text-xl font-extrabold text-emerald-400 leading-tight';
                 hpBar.className = 'h-full bg-emerald-400 transition-all duration-150';
             } else if (hpPct > 25) {
-                hpText.className = 'hud-compact-val mono text-xs sm:text-xl font-extrabold text-amber-300 leading-tight';
+                hpText.className = 'mono text-sm sm:text-xl font-extrabold text-amber-300 leading-tight';
                 hpBar.className = 'h-full bg-amber-400 transition-all duration-150';
             } else {
-                hpText.className = 'hud-compact-val mono text-xs sm:text-xl font-extrabold text-rose-400 leading-tight';
+                hpText.className = 'mono text-sm sm:text-xl font-extrabold text-rose-400 leading-tight';
                 hpBar.className = 'h-full bg-rose-500 transition-all duration-150';
             }
 
@@ -2276,6 +2097,7 @@
         let joystickOrigin = { x: 74, y: window.innerHeight - 74 };
 
         function resetJoystickVisual() {
+            const halfSize = joystickZone.offsetWidth ? joystickZone.offsetWidth / 2 : 48;
             joystickZone.style.left = '';
             joystickZone.style.bottom = '';
             joystickZone.style.top = '';
@@ -2554,13 +2376,6 @@
         // Start & Top HUD Button Bindings
         document.getElementById('btn-start-flight').addEventListener('click', () => {
             ensureAudio();
-            const callsignVal = (document.getElementById('webapp-callsign-input').value || 'EAGLE-1').trim().toUpperCase();
-            SIM_STATE.playerCallsign = callsignVal || 'EAGLE-1';
-            const durVal = parseInt(document.getElementById('webapp-duration-select').value, 10);
-            if (!isNaN(durVal) && durVal >= 60) {
-                SIM_STATE.matchDuration = durVal;
-            }
-
             SIM_STATE.started = true;
             document.getElementById('start-modal').classList.add('hidden');
             document.getElementById('start-modal').classList.remove('flex');
@@ -2573,7 +2388,7 @@
         document.getElementById('btn-camera').addEventListener('click', toggleCameraMode);
         document.getElementById('btn-sound').addEventListener('click', () => {
             SIM_STATE.soundEnabled = !SIM_STATE.soundEnabled;
-            document.getElementById('icon-sound').className = SIM_STATE.soundEnabled ? 'fas fa-volume-up text-[10px] sm:text-xs' : 'fas fa-volume-mute text-[10px] sm:text-xs text-slate-400';
+            document.getElementById('icon-sound').className = SIM_STATE.soundEnabled ? 'fas fa-volume-up text-xs' : 'fas fa-volume-mute text-xs text-slate-400';
         });
         document.getElementById('btn-reset').addEventListener('click', resetSortie);
         document.getElementById('btn-pause-restart').addEventListener('click', resetSortie);
@@ -2630,7 +2445,7 @@
 
             const rows = [
                 {
-                    callsign: `${SIM_STATE.playerCallsign} (YOU)`,
+                    callsign: 'EAGLE-1 (YOU)',
                     team: 'BLUE',
                     hp: `${Math.round(SIM_STATE.hp)}%`,
                     spd: `${Math.round(SIM_STATE.speed * 1.94384)} KTS`,
