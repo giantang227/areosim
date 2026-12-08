@@ -7,9 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AeroSim 3D">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/svg+xml" href="./icon.svg">
-    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
     <title>AeroSim 3D — F-15 Tactical Flight Web App</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -57,11 +57,11 @@
         }
 
         .hud-panel {
-            background: rgba(11, 19, 32, 0.72);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(11, 19, 32, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(56, 189, 248, 0.25);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.38);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
         }
 
         .modal-scroll-area {
@@ -219,7 +219,7 @@
     <div id="left-touch-pad" class="fixed top-0 left-0 w-1/2 h-full z-20"></div>
 
     <!-- Floating / Anchored Virtual Joystick -->
-    <div id="joystick-zone">
+    <div id="joystick-zone" class="hidden">
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-30">
             <div class="w-full h-[1px] bg-sky-400"></div>
             <div class="h-full w-[1px] bg-sky-400 absolute"></div>
@@ -227,132 +227,211 @@
         <div id="joystick-knob"></div>
     </div>
 
-    <!-- Start / Web App Lobby Overlay -->
-    <div id="start-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-2.5 sm:p-4">
-        <div class="hud-panel modal-scroll-area max-w-2xl w-full max-h-[92vh] rounded-3xl p-4 sm:p-6 text-slate-100">
+    <!-- Web App Command Shell & Launcher Modal -->
+    <div id="start-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-2.5 sm:p-4">
+        <div class="hud-panel modal-scroll-area max-w-2xl w-full max-h-[94vh] rounded-3xl p-4 sm:p-6 text-slate-100 flex flex-col">
             <!-- Web App Top Header Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70 pb-3.5 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-slate-700/80">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 text-xl">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500/30 to-blue-600/30 border border-sky-400/50 flex items-center justify-center text-sky-300 text-xl shadow-inner">
                         <i class="fas fa-fighter-jet"></i>
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Tactical Flight Web App</span>
-                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">PWA READY</span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">AeroSim Tactical Web App</span>
+                            <span id="pwa-status-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                <i class="fas fa-bolt mr-1"></i>WEB APP READY
+                            </span>
                         </div>
                         <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">AeroSim 3D: F-15 Eagle</h1>
                     </div>
                 </div>
 
-                <!-- Web App Quick Actions (Fullscreen & Install) -->
+                <!-- Install App / Quick Fullscreen Buttons -->
                 <div class="flex items-center gap-1.5">
-                    <button id="btn-webapp-fullscreen" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-expand text-sky-400"></i>
-                        <span>Fullscreen</span>
+                    <button id="btn-install-pwa" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 font-bold text-xs transition cursor-pointer">
+                        <i class="fas fa-download mr-1.5"></i>Install App
                     </button>
-                    <button id="btn-webapp-install" class="hidden px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-xs font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-download"></i>
-                        <span>Install App</span>
+                    <button id="btn-toggle-fullscreen" title="Toggle Fullscreen" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-slate-200 text-xs font-semibold transition cursor-pointer">
+                        <i class="fas fa-expand"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Navigation Tabs inside Web App Lobby -->
-            <div class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800 mb-4 text-xs font-bold">
-                <button data-lobby-tab="briefing" class="lobby-tab-btn flex-1 py-2 px-3 rounded-xl bg-sky-500 text-white shadow cursor-pointer transition">
-                    <i class="fas fa-crosshairs mr-1.5"></i>Sortie Setup
+            <!-- Web App Navigation Tabs -->
+            <div class="grid grid-cols-4 gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 mb-4 text-xs font-bold">
+                <button data-app-tab="tab-sortie" class="app-tab-btn py-2 px-2 rounded-xl bg-sky-500 text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fas fa-plane-departure"></i><span>Sortie</span>
                 </button>
-                <button data-lobby-tab="controls" class="lobby-tab-btn flex-1 py-2 px-3 rounded-xl text-slate-300 hover:text-white cursor-pointer transition">
-                    <i class="fas fa-gamepad mr-1.5"></i>Controls
+                <button data-app-tab="tab-hangar" class="app-tab-btn py-2 px-2 rounded-xl text-slate-300 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fas fa-tools"></i><span>Hangar</span>
                 </button>
-                <button data-lobby-tab="career" class="lobby-tab-btn flex-1 py-2 px-3 rounded-xl text-slate-300 hover:text-white cursor-pointer transition">
-                    <i class="fas fa-medal mr-1.5"></i>Pilot Log
+                <button data-app-tab="tab-career" class="app-tab-btn py-2 px-2 rounded-xl text-slate-300 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fas fa-medal"></i><span>Pilot Log</span>
+                </button>
+                <button data-app-tab="tab-settings" class="app-tab-btn py-2 px-2 rounded-xl text-slate-300 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fas fa-sliders-h"></i><span>Systems</span>
                 </button>
             </div>
 
-            <!-- Tab 1: Sortie Setup & Aircraft Config -->
-            <div id="lobby-tab-briefing" class="space-y-3.5 mb-5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">Pilot Callsign</label>
-                        <input id="webapp-callsign-input" type="text" maxlength="12" value="EAGLE-1" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 mono text-sm font-bold text-white uppercase focus:outline-none focus:border-sky-400" />
+            <!-- TAB 1: SORTIE BRIEFING & LAUNCH -->
+            <div id="tab-sortie" class="app-tab-panel space-y-4">
+                <div class="bg-slate-900/75 border border-sky-500/25 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Active Operation</div>
+                        <div class="text-sm sm:text-base font-extrabold text-white">4v4 Alpine Archipelago Air Superiority</div>
+                        <p class="text-xs text-slate-300 mt-0.5">
+                            Command <span class="text-sky-400 font-semibold">Blue Squadron</span> against <span class="text-rose-400 font-semibold">Red Bandits</span>. Highest squadron kills at 00:00 wins.
+                        </p>
                     </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">Match Duration</label>
-                        <select id="webapp-duration-select" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 mono text-sm font-bold text-white focus:outline-none focus:border-sky-400">
-                            <option value="180">03:00 — Blitz Skirmish</option>
-                            <option value="300" selected>05:00 — Standard 4v4 TDM</option>
-                            <option value="600">10:00 — Extended Air War</option>
-                        </select>
+                    <div class="shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-center">
+                        <div class="text-[9px] font-bold uppercase text-amber-300">Pilot Rank</div>
+                        <div id="hub-pilot-rank" class="mono text-xs sm:text-sm font-extrabold text-white">2ND LIEUTENANT</div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-2.5">
-                        <div class="text-[10px] font-bold uppercase text-sky-400">SQUADRON</div>
-                        <div class="mono text-sm sm:text-base font-extrabold text-white mt-0.5">4v4 F-15C</div>
+                <!-- Mission Duration Selector -->
+                <div class="bg-slate-900/75 border border-slate-700/70 rounded-2xl p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-200"><i class="fas fa-stopwatch text-amber-300 mr-1.5"></i>Match Duration</span>
+                        <span id="selected-duration-label" class="mono text-xs font-bold text-sky-400">05:00 Standard</span>
                     </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-2.5">
-                        <div class="text-[10px] font-bold uppercase text-amber-300">ORDNANCE</div>
-                        <div class="mono text-sm sm:text-base font-extrabold text-white mt-0.5">M61 + 6x AIM-9</div>
+                    <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                        <button data-duration="180" class="duration-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">3 Min Blitz</button>
+                        <button data-duration="300" class="duration-btn py-2 rounded-xl bg-sky-500/25 border border-sky-400 text-sky-300 cursor-pointer">5 Min Standard</button>
+                        <button data-duration="600" class="duration-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer">10 Min Extended</button>
                     </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-2.5">
-                        <div class="text-[10px] font-bold uppercase text-emerald-400">AIRSPACE</div>
-                        <div class="mono text-sm sm:text-base font-extrabold text-white mt-0.5">4.2 KM ZONE</div>
+                </div>
+
+                <!-- Controls Quick Guide -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
+                        <div class="font-bold text-sky-300 mb-1"><i class="fas fa-desktop mr-1.5"></i>Desktop / PC</div>
+                        <ul class="space-y-1 text-slate-300">
+                            <li><span class="mono text-sky-400">Mouse</span> — Smooth Pitch & Bank</li>
+                            <li><span class="mono text-sky-400">A / D</span> — Rudder Yaw | <span class="mono text-sky-400">Q / E</span> — Roll</li>
+                            <li><span class="mono text-sky-400">W / S</span> — Throttle | <span class="mono text-sky-400">Space / M</span> — Fire</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
+                        <div class="font-bold text-emerald-300 mb-1"><i class="fas fa-mobile-alt mr-1.5"></i>Touchscreen / Mobile</div>
+                        <ul class="space-y-1 text-slate-300">
+                            <li><span class="text-emerald-400 font-semibold">Touch Left Half</span> — Floating Joystick</li>
+                            <li><span class="text-emerald-400 font-semibold">AB / IDLE Bar</span> — Vertical Throttle</li>
+                            <li><span class="text-emerald-400 font-semibold">GUN / MSL</span> — Vulcan & IR Missiles</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button id="btn-start-flight" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base tracking-wide shadow-lg shadow-sky-500/30 transition cursor-pointer">
+                    <i class="fas fa-plane-departure mr-2"></i>START 4V4 MATCH
+                </button>
+            </div>
+
+            <!-- TAB 2: HANGAR & AIRCRAFT CUSTOMIZATION -->
+            <div id="tab-hangar" class="app-tab-panel hidden space-y-4">
+                <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400 mb-2">Callsign & Squadron Livery</div>
+                    <div class="mb-3">
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Pilot Callsign</label>
+                        <input id="hangar-callsign-input" type="text" maxlength="12" value="EAGLE-1" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 mono text-sm font-bold text-white uppercase focus:outline-none focus:border-sky-400" />
+                    </div>
+
+                    <div class="text-[11px] font-semibold text-slate-300 mb-2">F-15C Airframe Camouflage</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
+                        <button data-livery="ghost" class="livery-btn p-2.5 rounded-xl bg-sky-500/20 border border-sky-400 text-white text-left cursor-pointer">
+                            <div class="w-full h-3 rounded bg-slate-500 mb-1.5 border border-sky-400"></div>
+                            Mod Eagle Gray
+                        </button>
+                        <button data-livery="stealth" class="livery-btn p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 text-left cursor-pointer">
+                            <div class="w-full h-3 rounded bg-slate-900 mb-1.5 border border-cyan-400"></div>
+                            Night Strike
+                        </button>
+                        <button data-livery="arctic" class="livery-btn p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 text-left cursor-pointer">
+                            <div class="w-full h-3 rounded bg-slate-200 mb-1.5 border border-blue-500"></div>
+                            Arctic Aggressor
+                        </button>
+                        <button data-livery="gold" class="livery-btn p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 text-left cursor-pointer">
+                            <div class="w-full h-3 rounded bg-amber-700 mb-1.5 border border-amber-300"></div>
+                            Desert Viper
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">Ordnance Loadout</div>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <button data-loadout="standard" class="loadout-btn p-3 rounded-xl bg-sky-500/20 border border-sky-400 text-left cursor-pointer">
+                            <div class="font-extrabold text-white">Air Superiority</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5">6x AIM-9X IR Missiles + M61A1 Vulcan</div>
+                        </button>
+                        <button data-loadout="interceptor" class="loadout-btn p-3 rounded-xl bg-slate-800/90 border border-slate-700 text-left cursor-pointer">
+                            <div class="font-extrabold text-white">Heavy Interceptor</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5">8x AIM-9X IR Missiles (+5% Weight)</div>
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Tab 2: Controls Guide -->
-            <div id="lobby-tab-controls" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 text-xs">
-                <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                    <div class="font-bold text-sky-300 mb-1"><i class="fas fa-desktop mr-1.5"></i>PC Controls</div>
-                    <ul class="space-y-1 text-slate-300">
-                        <li><span class="mono text-sky-400">Mouse</span> — Smooth Pitch & Bank</li>
-                        <li><span class="mono text-sky-400">A / D</span> — Rudder Yaw Turn</li>
-                        <li><span class="mono text-sky-400">Q / E</span> — 360° Barrel Roll</li>
-                        <li><span class="mono text-sky-400">W / S</span> — Afterburner Throttle</li>
-                        <li><span class="mono text-sky-400">Space / M</span> — Vulcan Gun / IR Missile</li>
-                    </ul>
+            <!-- TAB 3: PILOT CAREER LOG & STATS -->
+            <div id="tab-career" class="app-tab-panel hidden space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+                        <div class="text-[10px] font-bold uppercase text-sky-400">Sorties Flown</div>
+                        <div id="stat-sorties" class="mono text-xl font-extrabold text-white mt-0.5">0</div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+                        <div class="text-[10px] font-bold uppercase text-emerald-400">Squadron Wins</div>
+                        <div id="stat-wins" class="mono text-xl font-extrabold text-emerald-400 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+                        <div class="text-[10px] font-bold uppercase text-amber-300">Confirmed Kills</div>
+                        <div id="stat-kills" class="mono text-xl font-extrabold text-amber-300 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+                        <div class="text-[10px] font-bold uppercase text-rose-400">Best Round</div>
+                        <div id="stat-best-kills" class="mono text-xl font-extrabold text-rose-400 mt-0.5">0</div>
+                    </div>
                 </div>
-                <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                    <div class="font-bold text-emerald-300 mb-1"><i class="fas fa-mobile-alt mr-1.5"></i>Mobile Controls</div>
-                    <ul class="space-y-1 text-slate-300">
-                        <li><span class="text-emerald-400 font-semibold">Touch Left Side</span> — Floating Joystick</li>
-                        <li><span class="text-emerald-400 font-semibold">AB / IDLE Bar</span> — Vertical Throttle</li>
-                        <li><span class="text-emerald-400 font-semibold">GUN / MSL</span> — Cannon & Heat-Seekers</li>
-                        <li><span class="text-emerald-400 font-semibold">Roll Arrows</span> — Snap Barrel Roll</li>
-                    </ul>
+
+                <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300 mb-2">Recent Sortie Log</div>
+                    <div id="career-history-list" class="space-y-1.5 text-xs text-slate-300">
+                        <div class="text-slate-400 italic">No combat sorties completed yet. Launch a 4v4 match to log flight records.</div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Tab 3: Session Career Stats -->
-            <div id="lobby-tab-career" class="hidden space-y-3 mb-5">
-                <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <div class="text-[10px] font-bold uppercase text-sky-400">SORTIES WON</div>
-                        <div id="career-wins" class="mono text-xl font-extrabold text-sky-400 mt-0.5">0</div>
+            <!-- TAB 4: FLIGHT SYSTEMS & PWA SETTINGS -->
+            <div id="tab-settings" class="app-tab-panel hidden space-y-3.5 text-xs">
+                <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-white">Synthesized Cockpit Audio</div>
+                        <div class="text-[11px] text-slate-400">Vulcan cannon, missile lock tones & explosions</div>
                     </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <div class="text-[10px] font-bold uppercase text-amber-300">CAREER KILLS</div>
-                        <div id="career-kills" class="mono text-xl font-extrabold text-amber-300 mt-0.5">0</div>
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3">
-                        <div class="text-[10px] font-bold uppercase text-emerald-400">MATCHES FLOWN</div>
-                        <div id="career-matches" class="mono text-xl font-extrabold text-emerald-400 mt-0.5">0</div>
-                    </div>
-                </div>
-                <div class="flex justify-end">
-                    <button id="btn-reset-career" class="text-[11px] font-semibold text-rose-400 hover:text-rose-300 cursor-pointer">
-                        Reset Pilot Stats
+                    <button id="settings-toggle-sound" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold cursor-pointer">
+                        ENABLED
                     </button>
                 </div>
-            </div>
 
-            <button id="btn-start-flight" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base tracking-wide shadow-lg shadow-sky-500/30 transition cursor-pointer">
-                <i class="fas fa-plane-departure mr-2"></i>START 4V4 MATCH
-            </button>
+                <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-white">Default Camera View</div>
+                        <div class="text-[11px] text-slate-400">Choose external chase or low-nose HUD cockpit</div>
+                    </div>
+                    <button id="settings-toggle-camera" class="px-3.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-300 font-bold cursor-pointer">
+                        CHASE CAM
+                    </button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-bold text-white">Control Sensitivity</span>
+                        <span id="settings-sens-val" class="mono font-bold text-sky-400">100%</span>
+                    </div>
+                    <input id="settings-sens-slider" type="range" min="60" max="150" value="100" class="w-full accent-sky-400 cursor-pointer" />
+                </div>
+            </div>
         </div>
     </div>
 
@@ -428,9 +507,6 @@
                     </button>
                     <button id="btn-camera" title="Switch View" class="hud-panel w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center text-sky-300 hover:bg-slate-800 active:scale-95 transition cursor-pointer">
                         <i class="fas fa-video text-[10px] sm:text-xs"></i>
-                    </button>
-                    <button id="btn-hud-fullscreen" title="Fullscreen" class="hud-panel w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center text-indigo-300 hover:bg-slate-800 active:scale-95 transition cursor-pointer">
-                        <i class="fas fa-expand text-[10px] sm:text-xs"></i>
                     </button>
                     <button id="btn-sound" title="Toggle Audio" class="hud-panel w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center text-emerald-300 hover:bg-slate-800 active:scale-95 transition cursor-pointer">
                         <i id="icon-sound" class="fas fa-volume-up text-[10px] sm:text-xs"></i>
@@ -537,7 +613,7 @@
                     <i class="fas fa-redo mr-2"></i>Restart Match
                 </button>
                 <button id="btn-return-menu" class="w-full py-3 rounded-2xl bg-rose-600/80 hover:bg-rose-500 text-white font-bold text-sm transition cursor-pointer">
-                    <i class="fas fa-home mr-2"></i>Return to Main Menu
+                    <i class="fas fa-home mr-2"></i>Return to Web App Hub
                 </button>
             </div>
         </div>
@@ -556,7 +632,7 @@
                 </button>
             </div>
 
-            <!-- Passcode Gate (No hints or examples shown) -->
+            <!-- Passcode Gate -->
             <div id="admin-lock-screen" class="py-4 text-center">
                 <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-400 flex items-center justify-center text-xl mx-auto mb-3">
                     <i class="fas fa-lock"></i>
@@ -573,7 +649,6 @@
 
             <!-- Unlocked Admin Controls -->
             <div id="admin-controls-body" class="hidden space-y-4">
-                <!-- Match Score & Clock Controls -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div class="bg-slate-900/90 border border-slate-700/70 rounded-2xl p-2.5">
                         <label class="block text-[10px] font-bold uppercase text-sky-400 mb-1">Blue Kills</label>
@@ -670,7 +745,7 @@
                     <i class="fas fa-redo mr-2"></i>FLY NEXT SORTIE
                 </button>
                 <button id="btn-gameover-menu" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm cursor-pointer">
-                    Return to Main Menu
+                    Return to Web App Hub
                 </button>
             </div>
         </div>
@@ -678,36 +753,75 @@
 
     <script>
         // ==========================================
-        // 1. SIMULATION & 4v4 TDM MATCH STATE
+        // 0. SERVICE WORKER & INSTALL PROMPT REGISTRATION
+        // ==========================================
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+
+        let deferredInstallPrompt = null;
+        const installBtn = document.getElementById('btn-install-pwa');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            installBtn.classList.remove('hidden');
+        });
+        installBtn.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            installBtn.classList.add('hidden');
+        });
+
+        // ==========================================
+        // 1. SIMULATION, CAREER & 4v4 TDM MATCH STATE
         // ==========================================
         const ADMIN_PASSCODE = 'EAGLE-OPS-99';
-        const DEFAULT_MATCH_DURATION = 300; // 5 minutes (300 seconds)
+        const DEFAULT_MATCH_DURATION = 300;
         const WORLD_BORDER_RADIUS = 4200;
         const BLUE_BASE_POS = new THREE.Vector3(0, 120, 1950);
         const RED_BASE_POS  = new THREE.Vector3(0, 120, -1950);
+
+        const LIVERY_PRESETS = {
+            ghost:   { body: 0x64748b, camo: 0x475569, trim: 0x0284c7 },
+            stealth: { body: 0x1e293b, camo: 0x0f172a, trim: 0x22d3ee },
+            arctic:  { body: 0xe2e8f0, camo: 0x94a3b8, trim: 0x2563eb },
+            gold:    { body: 0x92400e, camo: 0x78350f, trim: 0xfbbf24 }
+        };
 
         const SIM_STATE = {
             started: false,
             paused: false,
             crashed: false,
             matchEnded: false,
-            cinematicPhase: 'NONE', // 'NONE' | 'RTB' | 'HIGHLIGHTS'
+            cinematicPhase: 'NONE',
             cinematicTimer: 0,
             highlightIndex: 0,
             highlightTimer: 0,
             adminUnlocked: false,
-            playerCallsign: 'EAGLE-1',
             matchDuration: DEFAULT_MATCH_DURATION,
             matchTimeRemaining: DEFAULT_MATCH_DURATION,
             blueScore: 0,
             redScore: 0,
             playerKills: 0,
             soundEnabled: true,
-            cameraMode: 0, // 0 = Chase View, 1 = In-Cockpit View
+            cameraMode: 0,
+            controlSensitivity: 1.0,
+            selectedLivery: 'ghost',
+            selectedLoadout: 'standard',
+            playerCallsign: 'EAGLE-1',
             isTouchDevice: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
             lastTouchTimestamp: 0,
 
-            // Flight Controls & Dynamics (100% default afterburner throttle)
+            career: {
+                sorties: 0,
+                wins: 0,
+                totalKills: 0,
+                bestRoundKills: 0,
+                history: []
+            },
+
             throttle: 1.0,
             aimInput: { x: 0, y: 0 },
             smoothedAim: { x: 0, y: 0 },
@@ -715,112 +829,26 @@
             yawInput: 0,
             gunFiring: false,
             gunCooldown: 0,
+            maxMissiles: 6,
             missilesRemaining: 6,
             missileReloadTimer: 0,
             incomingMissileAlert: false,
             borderWarning: false,
 
-            // Player Hull Health & Regen
             hp: 100,
             maxHp: 100,
             timeSinceLastHit: 10,
 
-            // Aircraft 3D Kinematics
             position: new THREE.Vector3(0, 380, 950),
             quaternion: new THREE.Quaternion(),
-            speed: 350, // m/s (~700 KTS at 100% throttle)
+            speed: 350,
             verticalSpeed: 0,
             angularVelocity: new THREE.Vector3(0, 0, 0),
 
-            // Mouse-aim cursor screen coordinates
-            mouseCursor: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5, active: false },
-
-            // Highlight Reel Clips recorded during the round
             highlights: []
         };
 
         const keysPressed = {};
-
-        // Web App Lobby Tabs, Career Stats & Fullscreen Setup (In-Memory)
-        let careerStats = { wins: 0, kills: 0, matches: 0 };
-
-        function saveCareerMatchResult(won, killsEarned) {
-            careerStats.matches += 1;
-            if (won) careerStats.wins += 1;
-            careerStats.kills += Math.max(0, killsEarned);
-            renderCareerStats();
-        }
-
-        function renderCareerStats() {
-            const winsEl = document.getElementById('career-wins');
-            const killsEl = document.getElementById('career-kills');
-            const matchesEl = document.getElementById('career-matches');
-            if (winsEl) winsEl.textContent = careerStats.wins;
-            if (killsEl) killsEl.textContent = careerStats.kills;
-            if (matchesEl) matchesEl.textContent = careerStats.matches;
-        }
-
-        document.querySelectorAll('.lobby-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tab = btn.getAttribute('data-lobby-tab');
-                document.querySelectorAll('.lobby-tab-btn').forEach(b => {
-                    b.className = 'lobby-tab-btn flex-1 py-2 px-3 rounded-xl text-slate-300 hover:text-white cursor-pointer transition';
-                });
-                btn.className = 'lobby-tab-btn flex-1 py-2 px-3 rounded-xl bg-sky-500 text-white shadow cursor-pointer transition';
-
-                document.getElementById('lobby-tab-briefing').classList.toggle('hidden', tab !== 'briefing');
-                const ctrlTab = document.getElementById('lobby-tab-controls');
-                ctrlTab.classList.toggle('hidden', tab !== 'controls');
-                if (tab === 'controls') ctrlTab.classList.add('grid');
-                else ctrlTab.classList.remove('grid');
-                document.getElementById('lobby-tab-career').classList.toggle('hidden', tab !== 'career');
-            });
-        });
-
-        document.getElementById('btn-reset-career').addEventListener('click', () => {
-            careerStats = { wins: 0, kills: 0, matches: 0 };
-            renderCareerStats();
-        });
-
-        function toggleAppFullscreen() {
-            try {
-                if (!document.fullscreenElement) {
-                    if (document.documentElement.requestFullscreen) {
-                        document.documentElement.requestFullscreen().catch(() => {});
-                    }
-                } else if (document.exitFullscreen) {
-                    document.exitFullscreen().catch(() => {});
-                }
-            } catch (e) {}
-        }
-        document.getElementById('btn-webapp-fullscreen').addEventListener('click', toggleAppFullscreen);
-        document.getElementById('btn-hud-fullscreen').addEventListener('click', toggleAppFullscreen);
-
-        // Register Service Worker & PWA Install Prompt
-        (function setupPWAInstall() {
-            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
-
-            let deferredInstallPrompt = null;
-            const installBtn = document.getElementById('btn-webapp-install');
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredInstallPrompt = e;
-                if (installBtn) installBtn.classList.remove('hidden');
-            });
-            if (installBtn) {
-                installBtn.addEventListener('click', async () => {
-                    if (!deferredInstallPrompt) return;
-                    deferredInstallPrompt.prompt();
-                    await deferredInstallPrompt.userChoice;
-                    deferredInstallPrompt = null;
-                    installBtn.classList.add('hidden');
-                });
-            }
-        })();
-
-        renderCareerStats();
 
         // ==========================================
         // 2. THREE.JS SCENE, LIGHTING & TERRAIN WORLD
@@ -837,7 +865,6 @@
         renderer.shadowMap.enabled = true;
         container.appendChild(renderer.domElement);
 
-        // Lighting
         const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e3a2f, 0.85);
         scene.add(hemiLight);
 
@@ -846,7 +873,6 @@
         sunLight.castShadow = true;
         scene.add(sunLight);
 
-        // Procedural Alpine Island Chain Height Function
         function getTerrainHeight(x, z) {
             const distFromCenter = Math.hypot(x, z);
             const islandMask = Math.max(0, 1 - Math.pow(distFromCenter / 3750, 2.2));
@@ -854,7 +880,6 @@
             const ridge2 = Math.sin(x * 0.0032 + 1.1) * Math.sin(z * 0.0029) * 125;
             const detail = Math.cos(x * 0.0075) * Math.sin(z * 0.0075) * 35;
 
-            // Flatten runways around Blue Base (z = +1950) and Red Base (z = -1950)
             const dBlueBase = Math.hypot(x, z - 1950);
             const dRedBase = Math.hypot(x, z + 1950);
             const baseFlat = Math.min(1, Math.max(0, (Math.min(dBlueBase, dRedBase) - 180) / 260));
@@ -863,7 +888,6 @@
             return Math.max(0, rawH);
         }
 
-        // Ocean Plane
         const oceanGeo = new THREE.PlaneGeometry(18000, 18000);
         oceanGeo.rotateX(-Math.PI / 2);
         const oceanMat = new THREE.MeshStandardMaterial({
@@ -878,7 +902,6 @@
         oceanMesh.position.y = -1.2;
         scene.add(oceanMesh);
 
-        // Multi-Biomed Alpine Terrain Mesh
         const terrainSize = 8600;
         const terrainSegs = 135;
         const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegs, terrainSegs);
@@ -894,17 +917,12 @@
             const vy = getTerrainHeight(vx, vz);
             posAttr.setY(i, vy);
 
-            if (vy <= 1.5) {
-                colorObj.setHex(0x0284c7); // Shallow reef
-            } else if (vy < 18) {
-                colorObj.setHex(0xfde047); // Coastal sand
-            } else if (vy < 165) {
-                colorObj.setHex(0x16a34a); // Lush valley green
-            } else if (vy < 275) {
-                colorObj.setHex(0x475569); // Alpine granite rock
-            } else {
-                colorObj.setHex(0xf8fafc); // Snow-capped peak
-            }
+            if (vy <= 1.5) colorObj.setHex(0x0284c7);
+            else if (vy < 18) colorObj.setHex(0xfde047);
+            else if (vy < 165) colorObj.setHex(0x16a34a);
+            else if (vy < 275) colorObj.setHex(0x475569);
+            else colorObj.setHex(0xf8fafc);
+
             colors.push(colorObj.r, colorObj.g, colorObj.b);
         }
         terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -919,7 +937,6 @@
         terrainMesh.receiveShadow = true;
         scene.add(terrainMesh);
 
-        // Blue & Red Airbase Runways
         function createAirbaseRunway(zPos, teamColorHex) {
             const baseGroup = new THREE.Group();
             const yGround = getTerrainHeight(0, zPos) + 1.2;
@@ -929,7 +946,6 @@
             );
             baseGroup.add(asphalt);
 
-            // Centerline stripes
             const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
             for (let s = -170; s <= 170; s += 34) {
                 const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.6, 16), stripeMat);
@@ -937,7 +953,6 @@
                 baseGroup.add(stripe);
             }
 
-            // Team Beacon
             const beacon = new THREE.Mesh(
                 new THREE.CylinderGeometry(8, 8, 28, 12),
                 new THREE.MeshBasicMaterial({ color: teamColorHex, transparent: true, opacity: 0.75 })
@@ -951,7 +966,6 @@
         createAirbaseRunway(1950, 0x38bdf8);
         createAirbaseRunway(-1950, 0xf43f5e);
 
-        // Low-Poly Alpine Pine Trees & Fluffy Clouds
         const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
         const treeLeafMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.9 });
         for (let i = 0; i < 160; i++) {
@@ -990,7 +1004,6 @@
             scene.add(cloud);
         }
 
-        // Combat Zone World Border (Glowing Tactical Airspace Perimeter Cylinder)
         const borderWallGeo = new THREE.CylinderGeometry(WORLD_BORDER_RADIUS, WORLD_BORDER_RADIUS, 3400, 96, 1, true);
         const borderWallMat = new THREE.MeshBasicMaterial({
             color: 0x38bdf8,
@@ -1003,7 +1016,6 @@
         worldBorderWall.position.y = 1400;
         scene.add(worldBorderWall);
 
-        // Glowing Perimeter Altitude Rings
         [60, 550, 1200, 2200].forEach((ringY) => {
             const ringGeo = new THREE.RingGeometry(WORLD_BORDER_RADIUS - 14, WORLD_BORDER_RADIUS + 14, 96);
             ringGeo.rotateX(-Math.PI / 2);
@@ -1021,11 +1033,12 @@
         // ==========================================
         // 3. DETAILED F-15 EAGLE FIGHTER MODEL BUILDER
         // ==========================================
-        function buildF15JetMesh(isPlayerOrBlue = true) {
+        function buildF15JetMesh(isPlayerOrBlue = true, liveryKey = 'ghost') {
             const jet = new THREE.Group();
-            const bodyHex = isPlayerOrBlue ? 0x64748b : 0x334155;
-            const upperCamoHex = isPlayerOrBlue ? 0x475569 : 0x27272a;
-            const trimHex = isPlayerOrBlue ? 0x0284c7 : 0xe11d48;
+            const preset = LIVERY_PRESETS[liveryKey] || LIVERY_PRESETS.ghost;
+            const bodyHex = isPlayerOrBlue ? preset.body : 0x334155;
+            const upperCamoHex = isPlayerOrBlue ? preset.camo : 0x27272a;
+            const trimHex = isPlayerOrBlue ? preset.trim : 0xe11d48;
 
             const fuselageMat = new THREE.MeshStandardMaterial({ color: bodyHex, metalness: 0.62, roughness: 0.32 });
             const camoMat = new THREE.MeshStandardMaterial({ color: upperCamoHex, metalness: 0.55, roughness: 0.38 });
@@ -1040,7 +1053,6 @@
                 opacity: 0.78
             });
 
-            // Central Fuselage Spine & Dorsal Speed Brake Humped Deck
             const spine = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.05, 11.8), fuselageMat);
             spine.castShadow = true;
             jet.add(spine);
@@ -1049,7 +1061,6 @@
             dorsalSpine.position.set(0, 0.65, -0.4);
             jet.add(dorsalSpine);
 
-            // Forward Cockpit, Bubble Canopy & Long F-15 Nose Radome
             const noseGroup = new THREE.Group();
             noseGroup.position.set(0, 0.05, -5.8);
 
@@ -1067,7 +1078,6 @@
             radomeTip.position.set(0, -0.06, -7.65);
             noseGroup.add(radomeTip);
 
-            // Iconic F-15 Raised Tear-Drop Bubble Canopy + Frame
             const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.74, 16, 12), canopyMat);
             canopy.scale.set(0.92, 0.85, 2.8);
             canopy.position.set(0, 0.72, -1.6);
@@ -1079,7 +1089,6 @@
 
             jet.add(noseGroup);
 
-            // Signature F-15 Variable-Geometry Rectangular Side Air Intakes (Slanted Lips)
             [-1.42, 1.42].forEach((ix) => {
                 const intake = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.15, 7.4), fuselageMat);
                 intake.position.set(ix, -0.02, -1.1);
@@ -1097,7 +1106,6 @@
                 jet.add(intakeVoid);
             });
 
-            // Authentic F-15 Clipped-Tip Swept Delta Wings (High-mounted)
             const wingShape = new THREE.Shape();
             wingShape.moveTo(0, 0.6);
             wingShape.lineTo(1.2, 0.0);
@@ -1124,7 +1132,6 @@
             leftWing.position.set(-1.75, 0.34, -1.5);
             jet.add(leftWing);
 
-            // Underwing Weapon Pylons & Mounted AIM-9 / AIM-120 Missiles
             const wingMissiles = [];
             [-3.6, 3.6].forEach((px) => {
                 const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 1.8), darkMetalMat);
@@ -1148,7 +1155,6 @@
                 wingMissiles.push(sidewinder);
             });
 
-            // Wingtip Navigation Strobe Lights
             const portLight = new THREE.Mesh(new THREE.SphereGeometry(0.15, 6, 6), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
             portLight.position.set(-8.55, 0.34, 2.6);
             jet.add(portLight);
@@ -1157,7 +1163,6 @@
             stbdLight.position.set(8.55, 0.34, 2.6);
             jet.add(stbdLight);
 
-            // Articulated Ailerons
             const aileronLeft = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.11, 0.62), trimMat);
             aileronLeft.position.set(-6.1, 0.3, 3.15);
             jet.add(aileronLeft);
@@ -1166,7 +1171,6 @@
             aileronRight.position.set(6.1, 0.3, 3.15);
             jet.add(aileronRight);
 
-            // Twin Outward-Canted F-15 Vertical Tail Fins with Top Balance Pods + Ventral Strakes
             const vTailShape = new THREE.Shape();
             vTailShape.moveTo(0, 0);
             vTailShape.lineTo(1.6, 2.95);
@@ -1194,14 +1198,12 @@
             vTailTipRight.position.set(1.74, 3.42, 3.15);
             jet.add(vTailTipRight);
 
-            // Twin Ventral Stabilizing Fins under Rear Fuselage
             [-1.1, 1.1].forEach((vx) => {
                 const ventral = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.65, 1.8), darkMetalMat);
                 ventral.position.set(vx, -0.72, 4.1);
                 jet.add(ventral);
             });
 
-            // Articulated Twin Rudders
             const rudderLeft = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.35, 0.58), trimMat);
             rudderLeft.position.set(-1.52, 1.75, 5.25);
             rudderLeft.rotation.z = 0.11;
@@ -1212,7 +1214,6 @@
             rudderRight.rotation.z = -0.11;
             jet.add(rudderRight);
 
-            // Signature F-15 Dogtooth All-Moving Horizontal Stabilators
             const elevatorGroup = new THREE.Group();
             elevatorGroup.position.set(0, 0.06, 5.1);
             const hStabLeft = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.13, 1.65), fuselageMat);
@@ -1224,7 +1225,6 @@
             elevatorGroup.add(hStabLeft, hStabRight);
             jet.add(elevatorGroup);
 
-            // Twin Pratt & Whitney F100 Exhaust Nozzles & Glowing Afterburner Plumes
             const flameMat = new THREE.MeshBasicMaterial({ color: isPlayerOrBlue ? 0x38bdf8 : 0xfb923c, transparent: true, opacity: 0.9 });
             const flames = [];
             [-0.85, 0.85].forEach((nx) => {
@@ -1249,19 +1249,27 @@
                 rudderLeft,
                 rudderRight,
                 elevatorGroup,
-                flames
+                flames,
+                materials: { fuselageMat, camoMat, trimMat }
             };
         }
 
-        // Player Aircraft Instance
-        const playerAircraft = buildF15JetMesh(true);
+        const playerAircraft = buildF15JetMesh(true, SIM_STATE.selectedLivery);
         const aircraftGroup = playerAircraft.group;
         scene.add(aircraftGroup);
+
+        function applyPlayerLivery(liveryKey) {
+            SIM_STATE.selectedLivery = liveryKey;
+            const preset = LIVERY_PRESETS[liveryKey] || LIVERY_PRESETS.ghost;
+            playerAircraft.materials.fuselageMat.color.setHex(preset.body);
+            playerAircraft.materials.camoMat.color.setHex(preset.camo);
+            playerAircraft.materials.trimMat.color.setHex(preset.trim);
+        }
 
         // ==========================================
         // 4. 4v4 SQUADRON AI, HEALTH BARS & WEAPONS
         // ==========================================
-        const aiJets = []; // 3 Allied Wingmen (Blue) + 4 Enemy Bandits (Red)
+        const aiJets = [];
         const bullets = [];
         const missiles = [];
         const smokeTrails = [];
@@ -1297,7 +1305,7 @@
         function spawnSquadronJet(team, slotIdx) {
             const isBlue = team === 'blue';
             const callsign = isBlue ? BLUE_CALLSIGNS[slotIdx % BLUE_CALLSIGNS.length] : RED_CALLSIGNS[slotIdx % RED_CALLSIGNS.length];
-            const model = buildF15JetMesh(isBlue);
+            const model = buildF15JetMesh(isBlue, isBlue ? SIM_STATE.selectedLivery : 'ghost');
             const hb = createHealthBarSprite(isBlue);
             model.group.add(hb.sprite);
 
@@ -1338,12 +1346,8 @@
             aiJets.forEach(j => scene.remove(j.mesh));
             aiJets.length = 0;
 
-            for (let i = 0; i < 3; i++) {
-                aiJets.push(spawnSquadronJet('blue', i));
-            }
-            for (let i = 0; i < 4; i++) {
-                aiJets.push(spawnSquadronJet('red', i));
-            }
+            for (let i = 0; i < 3; i++) aiJets.push(spawnSquadronJet('blue', i));
+            for (let i = 0; i < 4; i++) aiJets.push(spawnSquadronJet('red', i));
         }
 
         function spawnExplosion(pos, scale = 1.0) {
@@ -1546,8 +1550,7 @@
         }
 
         function updateCombat(dt) {
-            // Reload missiles slowly if below 6
-            if (SIM_STATE.missilesRemaining < 6) {
+            if (SIM_STATE.missilesRemaining < SIM_STATE.maxMissiles) {
                 SIM_STATE.missileReloadTimer += dt;
                 if (SIM_STATE.missileReloadTimer >= 7.5) {
                     SIM_STATE.missileReloadTimer = 0;
@@ -1555,7 +1558,6 @@
                 }
             }
 
-            // Player Hull Regeneration after 4.5s out of combat
             SIM_STATE.timeSinceLastHit += dt;
             if (!SIM_STATE.crashed && SIM_STATE.timeSinceLastHit > 4.5 && SIM_STATE.hp < SIM_STATE.maxHp) {
                 SIM_STATE.hp = Math.min(SIM_STATE.maxHp, SIM_STATE.hp + 7 * dt);
@@ -1564,7 +1566,6 @@
             if (SIM_STATE.gunCooldown > 0) SIM_STATE.gunCooldown -= dt;
             if (SIM_STATE.gunFiring) fireVulcanGun();
 
-            // Update 4v4 AI Aircraft
             for (const jet of aiJets) {
                 if (!jet.alive) {
                     jet.respawnTimer -= dt;
@@ -1603,9 +1604,7 @@
                 }
 
                 const desiredDir = new THREE.Vector3(0, 0, -1).applyQuaternion(jet.quaternion);
-                if (targetPos) {
-                    desiredDir.subVectors(targetPos, jet.position).normalize();
-                }
+                if (targetPos) desiredDir.subVectors(targetPos, jet.position).normalize();
 
                 const groundH = getTerrainHeight(jet.position.x, jet.position.z);
                 if (jet.position.y < groundH + 160) {
@@ -1642,7 +1641,6 @@
                 }
             }
 
-            // Update Vulcan Cannon Bullets
             for (let i = bullets.length - 1; i >= 0; i--) {
                 const b = bullets[i];
                 b.life -= dt;
@@ -1670,14 +1668,12 @@
                 }
             }
 
-            // Update Heat-Seeking Missiles (Drop-and-Ignite Animation + Smoke Trail)
             SIM_STATE.incomingMissileAlert = false;
             for (let i = missiles.length - 1; i >= 0; i--) {
                 const m = missiles[i];
                 m.life -= dt;
                 m.launchAge += dt;
 
-                // Stage 1 (0 - 0.28s): Drop cleanly off wing pylon, then ignite rocket booster
                 if (m.launchAge < 0.28) {
                     m.position.y += m.dropVelocity * dt;
                     m.motorFlame.scale.set(0.4, 0.35, 0.4);
@@ -1687,7 +1683,6 @@
                     m.motorFlame.scale.set(1.15, 1.35 * flicker, 1.15);
                 }
 
-                // Emit expanding white smoke trail puffs
                 m.smokeTimer += dt;
                 if (m.smokeTimer >= 0.022) {
                     m.smokeTimer = 0;
@@ -1744,7 +1739,6 @@
                 }
             }
 
-            // Update Missile Smoke Trail Puffs
             for (let i = smokeTrails.length - 1; i >= 0; i--) {
                 const st = smokeTrails[i];
                 st.age += dt;
@@ -1757,7 +1751,6 @@
                 }
             }
 
-            // Update Explosions
             for (let i = explosions.length - 1; i >= 0; i--) {
                 const ex = explosions[i];
                 ex.age += dt;
@@ -1784,7 +1777,6 @@
             }
             aircraftGroup.visible = true;
 
-            // Keyboard Throttle & Control Overrides
             if (keysPressed['KeyW'] || keysPressed['ArrowUp']) {
                 SIM_STATE.throttle = Math.min(1.0, SIM_STATE.throttle + 0.55 * dt);
             }
@@ -1803,25 +1795,23 @@
             const activeYaw = Math.abs(kbYaw) > 0 ? kbYaw : SIM_STATE.yawInput;
             const activeRoll = Math.abs(kbRoll) > 0 ? kbRoll : SIM_STATE.rollInput;
 
-            // Smooth Aim Interpolation with Center Precision Curve
             const aimLerp = 1 - Math.exp(-12 * dt);
             SIM_STATE.smoothedAim.x += (SIM_STATE.aimInput.x - SIM_STATE.smoothedAim.x) * aimLerp;
             SIM_STATE.smoothedAim.y += (SIM_STATE.aimInput.y - SIM_STATE.smoothedAim.y) * aimLerp;
 
             const shapeCurve = (v) => Math.sign(v) * (0.45 * Math.abs(v) + 0.55 * v * v);
-            const steerX = shapeCurve(SIM_STATE.smoothedAim.x);
-            const steerY = shapeCurve(SIM_STATE.smoothedAim.y);
+            const steerX = shapeCurve(SIM_STATE.smoothedAim.x) * SIM_STATE.controlSensitivity;
+            const steerY = shapeCurve(SIM_STATE.smoothedAim.y) * SIM_STATE.controlSensitivity;
 
-            // Airspeed Acceleration & Pitch Gravity Coupling (Max ~700 KTS / 360 m/s)
+            const weightFactor = SIM_STATE.selectedLoadout === 'interceptor' ? 0.96 : 1.0;
             const fwdTemp = new THREE.Vector3(0, 0, -1).applyQuaternion(SIM_STATE.quaternion);
-            const targetSpeed = 125 + SIM_STATE.throttle * 235 - fwdTemp.y * 45;
+            const targetSpeed = (125 + SIM_STATE.throttle * 235 - fwdTemp.y * 45) * weightFactor;
             SIM_STATE.speed += (targetSpeed - SIM_STATE.speed) * Math.min(1, dt * 3.4);
             SIM_STATE.speed = Math.max(105, Math.min(390, SIM_STATE.speed));
 
-            // Angular Rates: Gentle Bank Cap during Joystick/Mouse Steering, Full 360 Roll on Roll Buttons/Q/E
             const curEuler = new THREE.Euler().setFromQuaternion(SIM_STATE.quaternion, 'YXZ');
-            const maxTurnBank = 0.72; // ~41 degrees max bank when turning with stick/mouse
-            const targetBank = -steerX * maxTurnBank;
+            const maxTurnBank = 0.72;
+            const targetBank = Math.max(-maxTurnBank, Math.min(maxTurnBank, -steerX * maxTurnBank));
             let steeringRollRate = 0;
 
             if (Math.abs(activeRoll) < 0.05) {
@@ -1837,7 +1827,6 @@
             const qDelta = new THREE.Quaternion().setFromEuler(rotDelta);
             SIM_STATE.quaternion.multiply(qDelta).normalize();
 
-            // Banked Turn Lift Compensation: Keep nose level during horizontal joystick turns unless pitching
             if (Math.abs(steerY) < 0.08) {
                 const fwdCheck = new THREE.Vector3(0, 0, -1).applyQuaternion(SIM_STATE.quaternion);
                 if (fwdCheck.y < 0 && Math.abs(steerX) > 0.05) {
@@ -1846,7 +1835,6 @@
                 }
             }
 
-            // Gentle Auto-Leveling when steering is neutral and not actively barrel-rolling
             if (Math.abs(steerX) < 0.06 && Math.abs(activeRoll) < 0.05) {
                 const fwdVec = new THREE.Vector3(0, 0, -1).applyQuaternion(SIM_STATE.quaternion);
                 const levelRight = new THREE.Vector3().crossVectors(fwdVec, new THREE.Vector3(0, 1, 0)).normalize();
@@ -1858,21 +1846,16 @@
                 }
             }
 
-            // Advance Aircraft Position
             const prevY = SIM_STATE.position.y;
             const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(SIM_STATE.quaternion);
             SIM_STATE.position.addScaledVector(forward, SIM_STATE.speed * dt);
 
-            // Soft ceiling & terrain floor protection
-            if (SIM_STATE.position.y > 2600) {
-                SIM_STATE.position.y = 2600;
-            }
+            if (SIM_STATE.position.y > 2600) SIM_STATE.position.y = 2600;
             const groundH = getTerrainHeight(SIM_STATE.position.x, SIM_STATE.position.z);
             if (SIM_STATE.position.y < groundH + 4.5) {
                 damagePlayer(100, 'Crashed into terrain!');
             }
 
-            // World Border Perimeter Enforcement & Auto Turn-Back Guidance
             const horizDist = Math.hypot(SIM_STATE.position.x, SIM_STATE.position.z);
             SIM_STATE.borderWarning = horizDist > WORLD_BORDER_RADIUS - 420;
             if (horizDist >= WORLD_BORDER_RADIUS) {
@@ -1887,13 +1870,11 @@
 
             SIM_STATE.verticalSpeed = (SIM_STATE.position.y - prevY) / Math.max(0.001, dt);
 
-            // Sync underwing missile visibility with remaining missile count
             if (playerAircraft.wingMissiles) {
                 playerAircraft.wingMissiles[0].visible = SIM_STATE.missilesRemaining >= 1;
                 playerAircraft.wingMissiles[1].visible = SIM_STATE.missilesRemaining >= 2;
             }
 
-            // Update 3D F-15 Mesh & Control Surfaces
             aircraftGroup.position.copy(SIM_STATE.position);
             aircraftGroup.quaternion.copy(SIM_STATE.quaternion);
 
@@ -1906,7 +1887,6 @@
             const flameScale = 0.45 + SIM_STATE.throttle * (0.85 + Math.random() * 0.25);
             playerAircraft.flames.forEach(f => f.scale.set(1, flameScale, 1));
 
-            // Camera Positioning (Chase View vs. Low-Nose Cockpit View)
             if (SIM_STATE.cameraMode === 0) {
                 playerAircraft.noseGroup.scale.set(1, 1, 1);
                 playerAircraft.noseGroup.position.set(0, 0.05, -5.8);
@@ -1922,7 +1902,6 @@
                 camera.position.copy(smoothCamPos);
                 camera.lookAt(smoothCamLook);
             } else {
-                // Smaller, unobtrusive nose in cockpit view
                 playerAircraft.noseGroup.scale.set(0.55, 0.42, 0.52);
                 playerAircraft.noseGroup.position.set(0, -0.45, -4.6);
 
@@ -1933,8 +1912,44 @@
         }
 
         // ==========================================
-        // 6. END-OF-ROUND RTB & HIGHLIGHTS CINEMATIC
+        // 6. END-OF-ROUND RTB, HIGHLIGHTS & CAREER LOG
         // ==========================================
+        function updateCareerRecords(didWin) {
+            SIM_STATE.career.sorties++;
+            if (didWin) SIM_STATE.career.wins++;
+            SIM_STATE.career.totalKills += SIM_STATE.playerKills;
+            if (SIM_STATE.playerKills > SIM_STATE.career.bestRoundKills) {
+                SIM_STATE.career.bestRoundKills = SIM_STATE.playerKills;
+            }
+
+            const resultLabel = SIM_STATE.blueScore > SIM_STATE.redScore ? 'VICTORY' : (SIM_STATE.redScore > SIM_STATE.blueScore ? 'DEFEAT' : 'DRAW');
+            SIM_STATE.career.history.unshift({
+                result: resultLabel,
+                score: `${SIM_STATE.blueScore} - ${SIM_STATE.redScore}`,
+                kills: SIM_STATE.playerKills,
+                livery: SIM_STATE.selectedLivery.toUpperCase()
+            });
+            if (SIM_STATE.career.history.length > 6) SIM_STATE.career.history.pop();
+
+            document.getElementById('stat-sorties').textContent = SIM_STATE.career.sorties;
+            document.getElementById('stat-wins').textContent = SIM_STATE.career.wins;
+            document.getElementById('stat-kills').textContent = SIM_STATE.career.totalKills;
+            document.getElementById('stat-best-kills').textContent = SIM_STATE.career.bestRoundKills;
+
+            const ranks = ['2ND LIEUTENANT', '1ST LIEUTENANT', 'CAPTAIN', 'MAJOR', 'LT. COLONEL', 'COLONEL'];
+            const rankIdx = Math.min(ranks.length - 1, Math.floor(SIM_STATE.career.totalKills / 3));
+            document.getElementById('hub-pilot-rank').textContent = ranks[rankIdx];
+
+            const listEl = document.getElementById('career-history-list');
+            listEl.innerHTML = SIM_STATE.career.history.map(item => `
+                <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+                    <span class="font-extrabold ${item.result === 'VICTORY' ? 'text-sky-400' : (item.result === 'DEFEAT' ? 'text-rose-400' : 'text-amber-300')}">${item.result}</span>
+                    <span class="mono text-slate-200">Score ${item.score}</span>
+                    <span class="mono text-amber-300">${item.kills} Kills</span>
+                </div>
+            `).join('');
+        }
+
         function triggerMatchEnd() {
             if (SIM_STATE.matchEnded) return;
             SIM_STATE.matchEnded = true;
@@ -1942,18 +1957,16 @@
             SIM_STATE.cinematicPhase = 'RTB';
             SIM_STATE.cinematicTimer = 5.5;
             document.getElementById('cinematic-controls').classList.remove('hidden');
+            updateCareerRecords(SIM_STATE.blueScore > SIM_STATE.redScore);
         }
 
         function showFinalScoreboard() {
             SIM_STATE.cinematicPhase = 'NONE';
             document.getElementById('cinematic-controls').classList.add('hidden');
 
-            const blueWon = SIM_STATE.blueScore > SIM_STATE.redScore;
-            saveCareerMatchResult(blueWon, SIM_STATE.playerKills);
-
             const titleEl = document.getElementById('gameover-title');
             const badgeEl = document.getElementById('gameover-badge');
-            if (blueWon) {
+            if (SIM_STATE.blueScore > SIM_STATE.redScore) {
                 titleEl.textContent = 'BLUE SQUADRON VICTORY';
                 titleEl.className = 'text-2xl sm:text-3xl font-extrabold mb-1 text-sky-400';
                 badgeEl.textContent = 'AIR SUPERIORITY ACHIEVED';
@@ -1980,7 +1993,6 @@
             if (SIM_STATE.cinematicPhase === 'RTB') {
                 SIM_STATE.cinematicTimer -= dt;
 
-                // Fly player & Blue wingmen toward Blue Base, Red jets toward Red Base
                 const toBlueBase = new THREE.Vector3().subVectors(BLUE_BASE_POS, SIM_STATE.position).normalize();
                 const qBlue = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), toBlueBase);
                 SIM_STATE.quaternion.slerp(qBlue, Math.min(1, dt * 2.5));
@@ -2001,7 +2013,6 @@
                     jet.mesh.quaternion.copy(jet.quaternion);
                 }
 
-                // Cinematic Orbiting Formation Camera
                 const orbitAngle = SIM_STATE.cinematicTimer * 0.65;
                 camera.position.set(
                     SIM_STATE.position.x + Math.cos(orbitAngle) * 42,
@@ -2058,11 +2069,10 @@
             const cx = w / 2;
             const cy = h / 2;
             const maxR = cx - 6;
-            const radarRange = 1500; // 1500m tactical radar range
+            const radarRange = 1500;
 
             radarCtx.clearRect(0, 0, w, h);
 
-            // Background & Range Rings
             radarCtx.fillStyle = 'rgba(7, 15, 28, 0.9)';
             radarCtx.beginPath();
             radarCtx.arc(cx, cy, maxR, 0, Math.PI * 2);
@@ -2076,7 +2086,6 @@
                 radarCtx.stroke();
             });
 
-            // Forward Sensor Cone
             radarCtx.fillStyle = 'rgba(56, 189, 248, 0.12)';
             radarCtx.beginPath();
             radarCtx.moveTo(cx, cy);
@@ -2084,7 +2093,6 @@
             radarCtx.closePath();
             radarCtx.fill();
 
-            // Rotating Radar Sweep Line
             radarSweepAngle = (radarSweepAngle + dt * 3.2) % (Math.PI * 2);
             radarCtx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
             radarCtx.lineWidth = 1.5;
@@ -2093,7 +2101,6 @@
             radarCtx.lineTo(cx + Math.cos(radarSweepAngle) * maxR, cy + Math.sin(radarSweepAngle) * maxR);
             radarCtx.stroke();
 
-            // Helper to project world position into player-relative radar coords
             const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(SIM_STATE.quaternion);
             const heading = Math.atan2(fwd.x, -fwd.z);
             const cosH = Math.cos(-heading);
@@ -2109,7 +2116,6 @@
                 return { x: cx + rx, y: cy + rz };
             }
 
-            // Plot Allied & Enemy Jets
             for (const jet of aiJets) {
                 if (!jet.alive) continue;
                 const pt = worldToRadar(jet.position);
@@ -2120,7 +2126,6 @@
                 radarCtx.fill();
             }
 
-            // Plot Active Missiles (Orange Diamonds for Red incoming, Cyan dots for Blue)
             for (const m of missiles) {
                 const pt = worldToRadar(m.position);
                 if (!pt) continue;
@@ -2141,7 +2146,6 @@
                 }
             }
 
-            // Center Player Chevron
             radarCtx.fillStyle = '#f8fafc';
             radarCtx.beginPath();
             radarCtx.moveTo(cx, cy - 5);
@@ -2152,7 +2156,6 @@
         }
 
         function updateHUD(dt) {
-            // Speed, Throttle, Altitude, Vertical Speed, Hull
             const knots = Math.round(SIM_STATE.speed * 1.94384);
             const altFeet = Math.max(0, Math.round(SIM_STATE.position.y * 3.28084));
             const vsFpm = Math.round(SIM_STATE.verticalSpeed * 3.28084);
@@ -2178,25 +2181,21 @@
                 hpBar.className = 'h-full bg-rose-500 transition-all duration-150';
             }
 
-            // Match Timer & 4v4 Score
             const mins = Math.floor(Math.max(0, SIM_STATE.matchTimeRemaining) / 60);
             const secs = Math.floor(Math.max(0, SIM_STATE.matchTimeRemaining) % 60);
             document.getElementById('hud-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             document.getElementById('hud-blue-score').textContent = SIM_STATE.blueScore;
             document.getElementById('hud-red-score').textContent = SIM_STATE.redScore;
 
-            // Compass Heading
             const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(SIM_STATE.quaternion);
             let hdg = Math.round((Math.atan2(fwd.x, -fwd.z) * 180 / Math.PI + 360) % 360);
             document.getElementById('hud-hdg').textContent = `${String(hdg).padStart(3, '0')}°`;
 
-            // Missile Counter & Vertical Throttle Bar Fill
             document.getElementById('hud-msl-count').textContent = SIM_STATE.missilesRemaining;
             const thrPct = Math.round(SIM_STATE.throttle * 100);
             document.getElementById('throttle-fill').style.height = `${thrPct}%`;
             document.getElementById('throttle-thumb').style.bottom = `calc(${thrPct}% - 5px)`;
 
-            // IR Target Lock Box Projection
             const irTarget = getBestIRTarget();
             const lockBox = document.getElementById('ir-lock-box');
             if (irTarget && !SIM_STATE.crashed && !SIM_STATE.matchEnded) {
@@ -2215,7 +2214,6 @@
                 lockBox.classList.add('hidden');
             }
 
-            // Warning Banner (Incoming Missile > Low Altitude > World Border > Stall)
             const warningBanner = document.getElementById('warning-banner');
             const warningText = document.getElementById('warning-text');
             const groundH = getTerrainHeight(SIM_STATE.position.x, SIM_STATE.position.z);
@@ -2285,6 +2283,7 @@
         }
 
         leftTouchPad.addEventListener('touchstart', (e) => {
+            if (!SIM_STATE.started || SIM_STATE.paused) return;
             e.preventDefault();
             SIM_STATE.isTouchDevice = true;
             SIM_STATE.lastTouchTimestamp = performance.now();
@@ -2296,7 +2295,7 @@
                 activeJoystickTouchId = t.identifier;
                 joystickOrigin = { x: t.clientX, y: t.clientY };
 
-                // Spawn joystick circle centered directly under user's finger
+                joystickZone.classList.remove('hidden');
                 joystickZone.style.bottom = 'auto';
                 joystickZone.style.left = `${t.clientX - halfSize}px`;
                 joystickZone.style.top = `${t.clientY - halfSize}px`;
@@ -2305,6 +2304,7 @@
         }, { passive: false });
 
         leftTouchPad.addEventListener('touchmove', (e) => {
+            if (!SIM_STATE.started || SIM_STATE.paused) return;
             e.preventDefault();
             SIM_STATE.lastTouchTimestamp = performance.now();
             const maxDist = Math.max(30, ((joystickZone.offsetWidth || 96) / 2) - 10);
@@ -2339,7 +2339,6 @@
         leftTouchPad.addEventListener('touchend', endJoystickTouch);
         leftTouchPad.addEventListener('touchcancel', endJoystickTouch);
 
-        // Suppress synthetic mousemove after mobile touch events
         window.addEventListener('touchstart', () => {
             SIM_STATE.isTouchDevice = true;
             SIM_STATE.lastTouchTimestamp = performance.now();
@@ -2365,7 +2364,6 @@
             }
         });
 
-        // Vertical Throttle Touch & Mouse Drag
         const throttleTrack = document.getElementById('throttle-track');
         let draggingThrottle = false;
 
@@ -2404,7 +2402,6 @@
             draggingThrottle = false;
         });
 
-        // Weapon & Snap-Roll Touch/Click Buttons
         const btnGun = document.getElementById('btn-fire-gun');
         btnGun.addEventListener('touchstart', (e) => {
             e.preventDefault();
@@ -2456,7 +2453,6 @@
             () => { SIM_STATE.rollInput = 0; }
         );
 
-        // Keyboard Shortcuts
         window.addEventListener('keydown', (e) => {
             keysPressed[e.code] = true;
             if (e.code === 'Space') SIM_STATE.gunFiring = true;
@@ -2473,8 +2469,91 @@
         });
 
         // ==========================================
-        // 10. MATCH CONTROL, PAUSE & ADMIN PANEL (2D/3D MAP)
+        // 10. WEB APP HUB TABS, HANGAR & MATCH CONTROL
         // ==========================================
+        document.querySelectorAll('.app-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-app-tab');
+                document.querySelectorAll('.app-tab-btn').forEach(b => {
+                    b.className = 'app-tab-btn py-2 px-2 rounded-xl text-slate-300 hover:bg-slate-800 transition cursor-pointer flex items-center justify-center gap-1.5';
+                });
+                btn.className = 'app-tab-btn py-2 px-2 rounded-xl bg-sky-500 text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5';
+
+                document.querySelectorAll('.app-tab-panel').forEach(panel => panel.classList.add('hidden'));
+                document.getElementById(targetId).classList.remove('hidden');
+            });
+        });
+
+        document.querySelectorAll('.duration-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sec = parseInt(btn.getAttribute('data-duration'), 10);
+                SIM_STATE.matchDuration = sec;
+                SIM_STATE.matchTimeRemaining = sec;
+                document.getElementById('selected-duration-label').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:00 Selected`;
+
+                document.querySelectorAll('.duration-btn').forEach(b => {
+                    b.className = 'duration-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer';
+                });
+                btn.className = 'duration-btn py-2 rounded-xl bg-sky-500/25 border border-sky-400 text-sky-300 cursor-pointer';
+            });
+        });
+
+        document.querySelectorAll('.livery-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-livery');
+                applyPlayerLivery(key);
+                document.querySelectorAll('.livery-btn').forEach(b => {
+                    b.className = 'livery-btn p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 text-left cursor-pointer';
+                });
+                btn.className = 'livery-btn p-2.5 rounded-xl bg-sky-500/20 border border-sky-400 text-white text-left cursor-pointer';
+            });
+        });
+
+        document.querySelectorAll('.loadout-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-loadout');
+                SIM_STATE.selectedLoadout = key;
+                SIM_STATE.maxMissiles = key === 'interceptor' ? 8 : 6;
+                SIM_STATE.missilesRemaining = SIM_STATE.maxMissiles;
+                document.querySelectorAll('.loadout-btn').forEach(b => {
+                    b.className = 'loadout-btn p-3 rounded-xl bg-slate-800/90 border border-slate-700 text-left cursor-pointer';
+                });
+                btn.className = 'loadout-btn p-3 rounded-xl bg-sky-500/20 border border-sky-400 text-left cursor-pointer';
+            });
+        });
+
+        document.getElementById('hangar-callsign-input').addEventListener('input', (e) => {
+            const cleaned = e.target.value.trim().toUpperCase();
+            SIM_STATE.playerCallsign = cleaned || 'EAGLE-1';
+        });
+
+        document.getElementById('settings-toggle-sound').addEventListener('click', (e) => {
+            SIM_STATE.soundEnabled = !SIM_STATE.soundEnabled;
+            e.target.textContent = SIM_STATE.soundEnabled ? 'ENABLED' : 'MUTED';
+            e.target.className = SIM_STATE.soundEnabled
+                ? 'px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold cursor-pointer'
+                : 'px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-400 font-bold cursor-pointer';
+        });
+
+        document.getElementById('settings-toggle-camera').addEventListener('click', (e) => {
+            toggleCameraMode();
+            e.target.textContent = SIM_STATE.cameraMode === 0 ? 'CHASE CAM' : 'COCKPIT HUD';
+        });
+
+        document.getElementById('settings-sens-slider').addEventListener('input', (e) => {
+            const pct = parseInt(e.target.value, 10);
+            SIM_STATE.controlSensitivity = pct / 100;
+            document.getElementById('settings-sens-val').textContent = `${pct}%`;
+        });
+
+        document.getElementById('btn-toggle-fullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        });
+
         function resetSortie() {
             SIM_STATE.crashed = false;
             SIM_STATE.matchEnded = false;
@@ -2486,7 +2565,7 @@
             SIM_STATE.hp = 100;
             SIM_STATE.throttle = 1.0;
             SIM_STATE.speed = 350;
-            SIM_STATE.missilesRemaining = 6;
+            SIM_STATE.missilesRemaining = SIM_STATE.maxMissiles;
             SIM_STATE.aimInput = { x: 0, y: 0 };
             SIM_STATE.smoothedAim = { x: 0, y: 0 };
             SIM_STATE.rollInput = 0;
@@ -2497,7 +2576,6 @@
             SIM_STATE.position.set(0, 380, 1250);
             SIM_STATE.quaternion.identity();
 
-            // Clear active projectiles
             bullets.forEach(b => scene.remove(b.mesh));
             bullets.length = 0;
             missiles.forEach(m => scene.remove(m.mesh));
@@ -2512,6 +2590,7 @@
             document.getElementById('gameover-modal').classList.add('hidden');
             document.getElementById('gameover-modal').classList.remove('flex');
             document.getElementById('cinematic-controls').classList.add('hidden');
+            if (SIM_STATE.isTouchDevice) joystickZone.classList.remove('hidden');
             setPaused(false);
         }
 
@@ -2539,6 +2618,7 @@
             SIM_STATE.matchEnded = false;
             SIM_STATE.gunFiring = false;
             document.getElementById('hud-layer').classList.add('hidden');
+            joystickZone.classList.add('hidden');
             document.getElementById('pause-modal').classList.add('hidden');
             document.getElementById('pause-modal').classList.remove('flex');
             document.getElementById('gameover-modal').classList.add('hidden');
@@ -2551,16 +2631,8 @@
             startModal.classList.add('flex');
         }
 
-        // Start & Top HUD Button Bindings
         document.getElementById('btn-start-flight').addEventListener('click', () => {
             ensureAudio();
-            const callsignVal = (document.getElementById('webapp-callsign-input').value || 'EAGLE-1').trim().toUpperCase();
-            SIM_STATE.playerCallsign = callsignVal || 'EAGLE-1';
-            const durVal = parseInt(document.getElementById('webapp-duration-select').value, 10);
-            if (!isNaN(durVal) && durVal >= 60) {
-                SIM_STATE.matchDuration = durVal;
-            }
-
             SIM_STATE.started = true;
             document.getElementById('start-modal').classList.add('hidden');
             document.getElementById('start-modal').classList.remove('flex');
@@ -2582,7 +2654,9 @@
         document.getElementById('btn-gameover-menu').addEventListener('click', returnToMainMenu);
         document.getElementById('btn-skip-cinematic').addEventListener('click', showFinalScoreboard);
 
-        // Admin Panel Logic + Interactive 2D/3D Paused Scene Map
+        // ==========================================
+        // 11. ADMIN PANEL LOGIC + 2D/3D PAUSED SCENE MAP
+        // ==========================================
         const adminModal = document.getElementById('admin-modal');
         const adminMapCanvas = document.getElementById('admin-map-canvas');
         const adminMapCtx = adminMapCanvas.getContext('2d');
@@ -2624,7 +2698,6 @@
             document.getElementById('admin-time-limit').value = Math.round(SIM_STATE.matchDuration);
             document.getElementById('admin-time-left').value = Math.max(1, Math.round(SIM_STATE.matchTimeRemaining));
 
-            // Populate Squadron Telemetry Table
             const tbody = document.getElementById('admin-telemetry-tbody');
             tbody.innerHTML = '';
 
@@ -2677,10 +2750,8 @@
             const worldRadius = 4400;
 
             if (!adminMapIs3D) {
-                // 2D Top-Down Tactical Map
                 const scale = (Math.min(w, h) * 0.44) / worldRadius;
 
-                // Ocean & Island Contour Rings + World Border Circle
                 adminMapCtx.fillStyle = 'rgba(2, 132, 199, 0.14)';
                 adminMapCtx.beginPath();
                 adminMapCtx.arc(cx, cy, worldRadius * scale, 0, Math.PI * 2);
@@ -2694,13 +2765,11 @@
                 adminMapCtx.stroke();
                 adminMapCtx.setLineDash([]);
 
-                // Airbases
                 adminMapCtx.fillStyle = '#38bdf8';
                 adminMapCtx.fillRect(cx - 12, cy + 1950 * scale - 3, 24, 6);
                 adminMapCtx.fillStyle = '#f43f5e';
                 adminMapCtx.fillRect(cx - 12, cy - 1950 * scale - 3, 24, 6);
 
-                // Plot All Jets
                 const allUnits = [
                     { name: 'YOU', pos: SIM_STATE.position, isBlue: true, alive: !SIM_STATE.crashed },
                     ...aiJets.map(j => ({ name: j.callsign, pos: j.position, isBlue: j.isBlue, alive: j.alive }))
@@ -2720,7 +2789,6 @@
                     adminMapCtx.fillText(u.name, px + 6, py + 3);
                 });
 
-                // Plot Active Missiles
                 missiles.forEach(m => {
                     const mx = cx + m.position.x * scale;
                     const my = cy + m.position.z * scale;
@@ -2728,7 +2796,6 @@
                     adminMapCtx.fillRect(mx - 2, my - 2, 4, 4);
                 });
             } else {
-                // Interactive 3D Isometric Terrain & Altitude Projection
                 const scale = (Math.min(w, h) * 0.42) / worldRadius;
                 const cosY = Math.cos(adminMapYaw);
                 const sinY = Math.sin(adminMapYaw);
@@ -2743,7 +2810,6 @@
                     return { x: sx, y: sy };
                 }
 
-                // 3D Terrain Grid Lines
                 adminMapCtx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
                 adminMapCtx.lineWidth = 1;
                 const step = 700;
@@ -2765,7 +2831,6 @@
                     adminMapCtx.stroke();
                 }
 
-                // 3D World Border Ring
                 adminMapCtx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
                 adminMapCtx.beginPath();
                 for (let a = 0; a <= 48; a++) {
@@ -2776,7 +2841,6 @@
                 }
                 adminMapCtx.stroke();
 
-                // Plot 3D Jets with Vertical Altitude Drop-Lines
                 const allUnits = [
                     { name: 'YOU', pos: SIM_STATE.position, isBlue: true, alive: !SIM_STATE.crashed },
                     ...aiJets.map(j => ({ name: j.callsign, pos: j.position, isBlue: j.isBlue, alive: j.alive }))
@@ -2806,7 +2870,6 @@
             }
         }
 
-        // 3D Map Drag-to-Orbit Listeners
         adminMapCanvas.addEventListener('mousedown', (e) => {
             adminMapDragging = true;
             adminMapLastPointer = { x: e.clientX, y: e.clientY };
@@ -2891,7 +2954,7 @@
         });
 
         // ==========================================
-        // 11. MAIN ANIMATION LOOP & RESIZE HANDLER
+        // 12. MAIN ANIMATION LOOP & RESIZE HANDLER
         // ==========================================
         let lastFrameTime = performance.now();
 
@@ -2901,7 +2964,6 @@
             lastFrameTime = now;
 
             if (!SIM_STATE.started) {
-                // Idle Orbiting Preview Camera over the Island
                 const t = now * 0.00018;
                 camera.position.set(Math.cos(t) * 1600, 620, Math.sin(t) * 1600);
                 camera.lookAt(0, 220, 0);

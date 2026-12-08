@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="skyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#0b1320"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="jetBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded App Tile Background -->
+  <rect width="512" height="512" rx="112" fill="url(#skyBg)"/>
+  <!-- Tactical Radar Rings -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="3"/>
+  <circle cx="256" cy="256" r="136" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="10 8"/>
+  <line x1="256" y1="48" x2="256" y2="464" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="2"/>
+  <line x1="48" y1="256" x2="464" y2="256" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="2"/>
+  <!-- Twin Afterburner Plumes -->
+  <polygon points="232,378 244,442 252,378" fill="#fb923c" opacity="0.9"/>
+  <polygon points="260,378 268,442 280,378" fill="#fb923c" opacity="0.9"/>
+  <!-- F-15 Eagle Silhouette -->
+  <path d="M256 78 L272 156 L292 178 L292 222 L426 296 L426 326 L292 308 L292 346 L338 378 L338 398 L276 382 L268 392 L244 392 L236 382 L174 398 L174 378 L220 346 L220 308 L86 326 L86 296 L220 222 L220 178 L240 156 Z" fill="url(#jetBody)"/>
+  <!-- Canopy Highlight -->
+  <ellipse cx="256" cy="176" rx="10" ry="28" fill="#0f172a" opacity="0.75"/>
+</svg>
