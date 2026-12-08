@@ -1,17 +1,18 @@
 {
 "name": "AeroSim 3D — F-15 Tactical Flight Web App",
 "short_name": "AeroSim 3D",
-"description": "3D F-15 Eagle 4v4 aerial dogfight simulator web app.",
+"description": "3D 4v4 F-15 Eagle squadron dogfight and flight simulator Progressive Web App.",
 "start_url": "./index.html",
 "scope": "./",
-"display": "fullscreen",
+"display": "standalone",
 "orientation": "any",
 "background_color": "#0b1320",
 "theme_color": "#0b1320",
+"categories": ["games", "simulation"],
 "icons": [
 {
-"src": "./icon.svg",
-"sizes": "192x192 512x512 any",
+"src": "icon.svg",
+"sizes": "any",
 "type": "image/svg+xml",
 "purpose": "any maskable"
 }
